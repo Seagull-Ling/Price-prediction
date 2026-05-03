@@ -1,0 +1,572 @@
+{
+  "运行时间": "20260503_165818",
+  "产品数量": 4,
+  "结果": [
+    {
+      "农产品名称映射值": "46C2FCE254C74B03296E8899B265154F",
+      "市场名称映射值": "4A0234139A014A1DC38F4A5243106323",
+      "数据量": 505,
+      "单模型结果": {
+        "LinearRegression": {
+          "train_mae": 0.050503197710440845,
+          "train_rmse": 0.09477018798708547,
+          "train_mape": 8.17235897271107,
+          "test_mae": 0.12907633741306074,
+          "test_rmse": 0.14072072350935225,
+          "test_mape": 65.57876965890411,
+          "best_params": {},
+          "search_count": 0
+        },
+        "Ridge": {
+          "train_mae": 0.05084661297039807,
+          "train_rmse": 0.09490485815983568,
+          "train_mape": 8.360598736885558,
+          "test_mae": 0.13492545832652778,
+          "test_rmse": 0.14599063800306172,
+          "test_mape": 68.482361359571,
+          "best_params": {
+            "alpha": 10.0
+          },
+          "search_count": 6
+        },
+        "Lasso": {
+          "train_mae": 0.04855503161186458,
+          "train_rmse": 0.09623173909716351,
+          "train_mape": 8.281975456978362,
+          "test_mae": 0.1467631951308299,
+          "test_rmse": 0.15802087889171723,
+          "test_mape": 75.01585139172504,
+          "best_params": {
+            "alpha": 0.01
+          },
+          "search_count": 5
+        },
+        "RandomForest": {
+          "train_mae": 0.0016588357066711118,
+          "train_rmse": 0.011652962349769775,
+          "train_mape": 0.38083613888455464,
+          "test_mae": 0.07522954880522083,
+          "test_rmse": 0.10401726499190114,
+          "test_mape": 43.70586737562653,
+          "best_params": {
+            "max_depth": null,
+            "min_samples_leaf": 4,
+            "min_samples_split": 2,
+            "n_estimators": 50
+          },
+          "search_count": 108
+        },
+        "SVR": {
+          "train_mae": 0.06987614114398966,
+          "train_rmse": 0.10916967610478376,
+          "train_mape": 12.402517098972437,
+          "test_mae": 0.1773895299964602,
+          "test_rmse": 0.1872757788370622,
+          "test_mape": 89.83714099626596,
+          "best_params": {
+            "C": 1.0,
+            "gamma": 0.001,
+            "kernel": "rbf"
+          },
+          "search_count": 60
+        },
+        "GradientBoosting": {
+          "train_mae": 0.12437958595375079,
+          "train_rmse": 0.13601127799835244,
+          "train_mape": 25.035692753958795,
+          "test_mae": 0.26471057158399747,
+          "test_rmse": 0.2743968647479668,
+          "test_mape": 133.303967283796,
+          "best_params": {
+            "learning_rate": 0.01,
+            "max_depth": 7,
+            "min_samples_split": 5,
+            "n_estimators": 50
+          },
+          "search_count": 54
+        },
+        "MLP": {
+          "train_mae": 0.06517299522595026,
+          "train_rmse": 0.09023446389498456,
+          "train_mape": 11.40275000006189,
+          "test_mae": 0.2078970049789525,
+          "test_rmse": 0.24813275317942138,
+          "test_mape": 101.93998669407458,
+          "best_params": {
+            "activation": "tanh",
+            "alpha": 0.01,
+            "hidden_layer_sizes": [
+              50
+            ],
+            "learning_rate": "constant"
+          },
+          "search_count": 36
+        }
+      },
+      "融合模型结果": {
+        "AverageEnsemble": {
+          "test_mae": 0.16135702417836786,
+          "test_rmse": 0.17268686914042905,
+          "test_mape": 82.14958786683209,
+          "description": "简单平均融合"
+        },
+        "WeightedEnsemble": {
+          "test_mae": 0.1448780892370698,
+          "test_rmse": 0.15702013683991295,
+          "test_mape": 74.4541525307796,
+          "weights": {
+            "LinearRegression": 0.1656000427015795,
+            "Ridge": 0.15962227578890945,
+            "Lasso": 0.14747012019477243,
+            "RandomForest": 0.22403355096507513,
+            "SVR": 0.12443338043243389,
+            "GradientBoosting": 0.08492574669281647,
+            "MLP": 0.09391488322441313
+          },
+          "description": "基于RMSE的加权融合 (误差小权重高)"
+        }
+      },
+      "特征列表": [
+        "year",
+        "month",
+        "day",
+        "dayofweek",
+        "dayofyear",
+        "quarter",
+        "is_weekend",
+        "month_sin",
+        "month_cos",
+        "dayofweek_sin",
+        "dayofweek_cos",
+        "dayofyear_sin",
+        "dayofyear_cos",
+        "days_since_start"
+      ]
+    },
+    {
+      "农产品名称映射值": "FEAE060E6E11317D6CDC036C01D1E75F",
+      "市场名称映射值": "4A0234139A014A1DC38F4A5243106323",
+      "数据量": 723,
+      "单模型结果": {
+        "LinearRegression": {
+          "train_mae": 0.062322064543177604,
+          "train_rmse": 0.13810734622823223,
+          "train_mape": 4.424434120628565,
+          "test_mae": 0.8708575380655876,
+          "test_rmse": 0.8712808081795471,
+          "test_mape": NaN,
+          "best_params": {},
+          "search_count": 0
+        },
+        "Ridge": {
+          "train_mae": 0.057842747419838816,
+          "train_rmse": 0.13880557297744325,
+          "train_mape": 3.9174135773202687,
+          "test_mae": 0.8865952453846887,
+          "test_rmse": 0.8869195729904598,
+          "test_mape": NaN,
+          "best_params": {
+            "alpha": 100.0
+          },
+          "search_count": 6
+        },
+        "Lasso": {
+          "train_mae": 0.04431520216472499,
+          "train_rmse": 0.14833322854119824,
+          "train_mape": 2.2874334533396854,
+          "test_mae": 0.9772923875432528,
+          "test_rmse": 0.9772923875432526,
+          "test_mape": NaN,
+          "best_params": {
+            "alpha": 0.1
+          },
+          "search_count": 5
+        },
+        "RandomForest": {
+          "train_mae": 0.000588235294117647,
+          "train_rmse": 0.01222889397087345,
+          "train_mape": 0.009039190897597976,
+          "test_mae": 0.0,
+          "test_rmse": 0.0,
+          "test_mape": NaN,
+          "best_params": {
+            "max_depth": null,
+            "min_samples_leaf": 1,
+            "min_samples_split": 2,
+            "n_estimators": 50
+          },
+          "search_count": 108
+        },
+        "SVR": {
+          "train_mae": 0.08454034991744,
+          "train_rmse": 0.14161520089865592,
+          "train_mape": 6.759741673429528,
+          "test_mae": 0.8520226595235303,
+          "test_rmse": 0.8534694379022735,
+          "test_mape": NaN,
+          "best_params": {
+            "C": 0.1,
+            "gamma": "scale",
+            "kernel": "poly"
+          },
+          "search_count": 60
+        },
+        "GradientBoosting": {
+          "train_mae": 3.126484079240868e-11,
+          "train_rmse": 1.0465028376272416e-10,
+          "train_mape": 1.6138141700915503e-09,
+          "test_mae": 6.894875123369819e-10,
+          "test_rmse": 6.894875123369826e-10,
+          "test_mape": NaN,
+          "best_params": {
+            "learning_rate": 0.1,
+            "max_depth": 3,
+            "min_samples_split": 2,
+            "n_estimators": 200
+          },
+          "search_count": 54
+        },
+        "MLP": {
+          "train_mae": 0.0749313990021864,
+          "train_rmse": 0.14424357196256862,
+          "train_mape": 5.770059969109136,
+          "test_mae": 0.7884666291561488,
+          "test_rmse": 0.792548305202219,
+          "test_mape": NaN,
+          "best_params": {
+            "activation": "tanh",
+            "alpha": 0.01,
+            "hidden_layer_sizes": [
+              100
+            ],
+            "learning_rate": "constant"
+          },
+          "search_count": 36
+        }
+      },
+      "融合模型结果": {
+        "AverageEnsemble": {
+          "test_mae": 0.625033494337528,
+          "test_rmse": 0.6252867156393566,
+          "test_mape": NaN,
+          "description": "简单平均融合"
+        },
+        "WeightedEnsemble": {
+          "test_mae": 2.6126625339663166e-08,
+          "test_rmse": 2.613800484649008e-08,
+          "test_mape": NaN,
+          "weights": {
+            "LinearRegression": 5.929922062188587e-09,
+            "Ridge": 5.825361673336956e-09,
+            "Lasso": 5.2866750617037895e-09,
+            "RandomForest": 0.5166627346084619,
+            "SVR": 6.053675803842276e-09,
+            "GradientBoosting": 0.4833372357768973,
+            "MLP": 6.5190061564465666e-09
+          },
+          "description": "基于RMSE的加权融合 (误差小权重高)"
+        }
+      },
+      "特征列表": [
+        "year",
+        "month",
+        "day",
+        "dayofweek",
+        "dayofyear",
+        "quarter",
+        "is_weekend",
+        "month_sin",
+        "month_cos",
+        "dayofweek_sin",
+        "dayofweek_cos",
+        "dayofyear_sin",
+        "dayofyear_cos",
+        "days_since_start"
+      ]
+    },
+    {
+      "农产品名称映射值": "E0172E50A4892BE4FBE0DE09A3D89E09",
+      "市场名称映射值": "4A0234139A014A1DC38F4A5243106323",
+      "数据量": 722,
+      "单模型结果": {
+        "LinearRegression": {
+          "train_mae": 0.2915088340577767,
+          "train_rmse": 0.35063336293666447,
+          "train_mape": 53.2437088917468,
+          "test_mae": 0.5682600266459675,
+          "test_rmse": 0.5920218520412229,
+          "test_mape": 250.0344117242264,
+          "best_params": {},
+          "search_count": 0
+        },
+        "Ridge": {
+          "train_mae": 0.2931083387659897,
+          "train_rmse": 0.3518051348997056,
+          "train_mape": 52.72652497112388,
+          "test_mae": 0.5494490384928215,
+          "test_rmse": 0.5701868142276527,
+          "test_mape": 241.75757693684216,
+          "best_params": {
+            "alpha": 100.0
+          },
+          "search_count": 6
+        },
+        "Lasso": {
+          "train_mae": 0.3822092561913967,
+          "train_rmse": 0.4068498551987308,
+          "train_mape": 77.19104757324246,
+          "test_mae": 0.48101465259177617,
+          "test_rmse": 0.4810146525917762,
+          "test_mape": 211.64644714038215,
+          "best_params": {
+            "alpha": 1.0
+          },
+          "search_count": 5
+        },
+        "RandomForest": {
+          "train_mae": 0.0014904679376083175,
+          "train_rmse": 0.01655927896062432,
+          "train_mape": 0.29886585149743,
+          "test_mae": 0.0,
+          "test_rmse": 0.0,
+          "test_mape": 0.0,
+          "best_params": {
+            "max_depth": null,
+            "min_samples_leaf": 1,
+            "min_samples_split": 10,
+            "n_estimators": 200
+          },
+          "search_count": 108
+        },
+        "SVR": {
+          "train_mae": 0.3227333924983107,
+          "train_rmse": 0.44975162041466255,
+          "train_mape": 85.26194777131317,
+          "test_mae": 0.6727221659203961,
+          "test_rmse": 0.6727221659226086,
+          "test_mape": 295.9977530049752,
+          "best_params": {
+            "C": 0.1,
+            "gamma": 0.001,
+            "kernel": "poly"
+          },
+          "search_count": 60
+        },
+        "GradientBoosting": {
+          "train_mae": 0.2312389189119201,
+          "train_rmse": 0.24614663080926039,
+          "train_mape": 46.7010521105139,
+          "test_mae": 0.29101678320007895,
+          "test_rmse": 0.29101678320007895,
+          "test_mape": 128.04738460803512,
+          "best_params": {
+            "learning_rate": 0.01,
+            "max_depth": 5,
+            "min_samples_split": 5,
+            "n_estimators": 50
+          },
+          "search_count": 54
+        },
+        "MLP": {
+          "train_mae": 0.07532167288770152,
+          "train_rmse": 0.12115830837329909,
+          "train_mape": 14.597148390327863,
+          "test_mae": 0.6827088615044531,
+          "test_rmse": 0.7483486324572641,
+          "test_mape": 300.3918990619602,
+          "best_params": {
+            "activation": "tanh",
+            "alpha": 0.0001,
+            "hidden_layer_sizes": [
+              50,
+              50
+            ],
+            "learning_rate": "constant"
+          },
+          "search_count": 36
+        }
+      },
+      "融合模型结果": {
+        "AverageEnsemble": {
+          "test_mae": 0.46359593262221327,
+          "test_rmse": 0.4716461616052501,
+          "test_mape": 203.98221035377446,
+          "description": "简单平均融合"
+        },
+        "WeightedEnsemble": {
+          "test_mae": 5.835779495142774e-08,
+          "test_rmse": 5.909556055022053e-08,
+          "test_mape": 2.5677429778628276e-05,
+          "weights": {
+            "LinearRegression": 1.6891266122223126e-08,
+            "Ridge": 1.7538109259991886e-08,
+            "Lasso": 2.0789384606346363e-08,
+            "RandomForest": 0.9999998821912361,
+            "SVR": 1.4864975735633817e-08,
+            "GradientBoosting": 3.436227412153908e-08,
+            "MLP": 1.3362754008715168e-08
+          },
+          "description": "基于RMSE的加权融合 (误差小权重高)"
+        }
+      },
+      "特征列表": [
+        "year",
+        "month",
+        "day",
+        "dayofweek",
+        "dayofyear",
+        "quarter",
+        "is_weekend",
+        "month_sin",
+        "month_cos",
+        "dayofweek_sin",
+        "dayofweek_cos",
+        "dayofyear_sin",
+        "dayofyear_cos",
+        "days_since_start"
+      ]
+    },
+    {
+      "农产品名称映射值": "440DFA78EBDDF1AC8E965296F07B94E5",
+      "市场名称映射值": "4A0234139A014A1DC38F4A5243106323",
+      "数据量": 902,
+      "单模型结果": {
+        "LinearRegression": {
+          "train_mae": 0.11173458129996307,
+          "train_rmse": 0.13420490725744638,
+          "train_mape": 47.2124025971217,
+          "test_mae": 0.3900511548917691,
+          "test_rmse": 0.41479245569438755,
+          "test_mape": 38.37062294276795,
+          "best_params": {},
+          "search_count": 0
+        },
+        "Ridge": {
+          "train_mae": 0.11401529569887182,
+          "train_rmse": 0.138768432734382,
+          "train_mape": 51.12048594015427,
+          "test_mae": 0.40076009130287676,
+          "test_rmse": 0.42361630163175207,
+          "test_mape": 39.4042620185567,
+          "best_params": {
+            "alpha": 100.0
+          },
+          "search_count": 6
+        },
+        "Lasso": {
+          "train_mae": 0.14933807872301869,
+          "train_rmse": 0.17596391813033085,
+          "train_mape": 69.30572730278274,
+          "test_mae": 0.40528043036300043,
+          "test_rmse": 0.4280547400204119,
+          "test_mape": 39.706820791816085,
+          "best_params": {
+            "alpha": 0.1
+          },
+          "search_count": 5
+        },
+        "RandomForest": {
+          "train_mae": 0.017124015229731237,
+          "train_rmse": 0.023296823822420373,
+          "train_mape": 4.797489960879819,
+          "test_mae": 0.3428676630133574,
+          "test_rmse": 0.36148172267104645,
+          "test_mape": 34.131470611007764,
+          "best_params": {
+            "max_depth": 10,
+            "min_samples_leaf": 1,
+            "min_samples_split": 5,
+            "n_estimators": 200
+          },
+          "search_count": 108
+        },
+        "SVR": {
+          "train_mae": 0.06571247309096054,
+          "train_rmse": 0.08186295990620442,
+          "train_mape": 24.8501376558502,
+          "test_mae": 0.47160611103718075,
+          "test_rmse": 0.48383382243310946,
+          "test_mape": 47.21996511335374,
+          "best_params": {
+            "C": 0.1,
+            "gamma": 0.1,
+            "kernel": "rbf"
+          },
+          "search_count": 60
+        },
+        "GradientBoosting": {
+          "train_mae": 0.0735161884171344,
+          "train_rmse": 0.08938164246844547,
+          "train_mape": 34.73743550283835,
+          "test_mae": 0.39894089501023694,
+          "test_rmse": 0.4149162911491454,
+          "test_mape": 39.56791866672367,
+          "best_params": {
+            "learning_rate": 0.01,
+            "max_depth": 7,
+            "min_samples_split": 2,
+            "n_estimators": 100
+          },
+          "search_count": 54
+        },
+        "MLP": {
+          "train_mae": 0.06301810901878259,
+          "train_rmse": 0.08111556512946286,
+          "train_mape": 19.661789064475464,
+          "test_mae": 0.42446503618459885,
+          "test_rmse": 0.446547126532112,
+          "test_mape": 42.97534780130816,
+          "best_params": {
+            "activation": "relu",
+            "alpha": 0.01,
+            "hidden_layer_sizes": [
+              50,
+              50
+            ],
+            "learning_rate": "constant"
+          },
+          "search_count": 36
+        }
+      },
+      "融合模型结果": {
+        "AverageEnsemble": {
+          "test_mae": 0.40485305454328857,
+          "test_rmse": 0.41941671171195233,
+          "test_mape": 40.19662970650487,
+          "description": "简单平均融合"
+        },
+        "WeightedEnsemble": {
+          "test_mae": 0.40194851119150016,
+          "test_rmse": 0.41654374574412534,
+          "test_mape": 39.896927924419835,
+          "weights": {
+            "LinearRegression": 0.14531590050201515,
+            "Ridge": 0.14228899836658976,
+            "Lasso": 0.14081362412391613,
+            "RandomForest": 0.1667468511574363,
+            "SVR": 0.12457983843485018,
+            "GradientBoosting": 0.14527252968102697,
+            "MLP": 0.13498225773416556
+          },
+          "description": "基于RMSE的加权融合 (误差小权重高)"
+        }
+      },
+      "特征列表": [
+        "year",
+        "month",
+        "day",
+        "dayofweek",
+        "dayofyear",
+        "quarter",
+        "is_weekend",
+        "month_sin",
+        "month_cos",
+        "dayofweek_sin",
+        "dayofweek_cos",
+        "dayofyear_sin",
+        "dayofyear_cos",
+        "days_since_start"
+      ]
+    }
+  ]
+}
