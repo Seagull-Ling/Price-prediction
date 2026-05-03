@@ -103,6 +103,7 @@
             font-size: 14px;
             min-width: 250px;
             transition: border-color 0.3s;
+            max-width: 350px;
         }
         
         select:focus, input[type="text"]:focus {
@@ -341,6 +342,18 @@
             color: #856404;
             border: 1px solid #ffeeba;
         }
+        
+        .product-info {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .product-info strong {
+            color: #667eea;
+        }
     </style>
 </head>
 <body>
@@ -355,28 +368,37 @@
         <div id="single-tab" class="tab-content active">
             <div class="card">
                 <div class="card-title">选择产品</div>
+                <div class="alert alert-info">
+                    <strong>提示：</strong>选择产品类别和所在市场，点击"开始预测"即可查看该产品的历史价格趋势和预测结果。每个预测可能需要几秒到几十秒时间。
+                </div>
                 <div class="controls">
                     <div class="form-group">
-                        <label>农产品名称</label>
+                        <label>产品类别</label>
                         <select id="product-select">
-                            <option value="">-- 请选择农产品 --</option>
+                            <option value="">-- 请选择产品类别 --</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>市场名称</label>
+                        <label>市场</label>
                         <select id="market-select">
-                            <option value="">-- 请先选择农产品 --</option>
+                            <option value="">-- 请先选择产品类别 --</option>
                         </select>
                     </div>
                     <div class="form-group" style="justify-content: flex-end; margin-top: 22px;">
                         <button class="btn btn-primary" id="predict-btn">开始预测</button>
                     </div>
                 </div>
+                <div id="selected-info" class="product-info hidden">
+                    <strong>已选择：</strong><span id="selected-display"></span>
+                </div>
             </div>
             
             <div id="loading" class="loading">
                 <div class="spinner"></div>
                 <p>正在训练模型并预测，请稍候...</p>
+                <p style="margin-top: 10px; font-size: 14px; color: #666;">
+                    训练1000次迭代，预计需要10-30秒
+                </p>
             </div>
             
             <div id="results" class="hidden">
@@ -411,14 +433,14 @@
                     </div>
                     
                     <div class="card">
-                        <div class="card-title">预测价格曲线</div>
+                        <div class="card-title">预测价格曲线（下月1-31日）</div>
                         <div class="chart-container">
                             <canvas id="prediction-chart"></canvas>
                         </div>
                     </div>
                     
                     <div class="card">
-                        <div class="card-title">训练误差变化</div>
+                        <div class="card-title">训练误差变化（1000次迭代）</div>
                         <div class="chart-container">
                             <canvas id="error-chart"></canvas>
                         </div>
@@ -438,7 +460,7 @@
             <div class="card">
                 <div class="card-title">批量预测设置</div>
                 <div class="alert alert-info">
-                    <strong>提示：</strong>批量预测可能需要较长时间，请耐心等待。您可以选择全部产品或手动选择多个产品。
+                    <strong>提示：</strong>批量预测可能需要较长时间（每个产品约10-30秒）。您可以选择全部产品或手动选择多个产品。
                 </div>
                 <div class="batch-controls">
                     <div class="checkbox-group">
@@ -452,12 +474,12 @@
                 
                 <div id="product-selection">
                     <div class="search-box">
-                        <input type="text" id="product-search" placeholder="搜索农产品名称...">
+                        <input type="text" id="product-search" placeholder="搜索产品类别（如：玫瑰花、粮油饲料...）">
                     </div>
                     <div class="product-list" id="product-list">
                     </div>
                     <p style="margin-top: 10px; color: #666; font-size: 14px;">
-                        已选择 <span id="selected-count">0</span> 个产品
+                        已选择 <span id="selected-count">0</span> 个产品类别
                     </p>
                 </div>
             </div>
@@ -496,8 +518,8 @@
                             <thead>
                                 <tr>
                                     <th>排名</th>
-                                    <th>农产品名称</th>
-                                    <th>市场名称</th>
+                                    <th>产品类别</th>
+                                    <th>市场</th>
                                     <th>数据量</th>
                                     <th>测试误差</th>
                                     <th>平均预测价格</th>
@@ -518,6 +540,8 @@
         let selectedProducts = new Set();
         let batchResults = [];
         let charts = {};
+        let currentProduct = null;
+        let currentMarket = null;
         
         document.addEventListener('DOMContentLoaded', function() {
             loadProducts();
@@ -525,51 +549,93 @@
         });
         
         function loadProducts() {
+            console.log('正在加载产品列表...');
             fetch('/api/products')
                 .then(response => response.json())
                 .then(data => {
                     products = data;
+                    console.log(`加载了 ${products.length} 个产品组合`);
                     populateProductSelect();
                     populateProductList();
                 })
-                .catch(error => console.error('Error loading products:', error));
+                .catch(error => {
+                    console.error('加载产品失败:', error);
+                    alert('加载产品列表失败，请刷新页面重试');
+                });
         }
         
         function populateProductSelect() {
             const productSelect = document.getElementById('product-select');
-            const uniqueProducts = [...new Set(products.map(p => p.product_name))];
+            const uniqueProducts = [];
+            const seen = new Set();
             
-            uniqueProducts.forEach(product => {
+            products.forEach(p => {
+                const key = p.product_category + '|' + p.product_display;
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    uniqueProducts.push({
+                        category: p.product_category,
+                        display: p.product_display,
+                        hash: p.product_hash
+                    });
+                }
+            });
+            
+            uniqueProducts.sort((a, b) => a.display.localeCompare(b.display, 'zh'));
+            
+            uniqueProducts.forEach(p => {
                 const option = document.createElement('option');
-                option.value = product;
-                option.textContent = product;
+                option.value = p.hash;
+                option.textContent = p.display;
+                option.dataset.category = p.category;
                 productSelect.appendChild(option);
             });
         }
         
         function populateProductList(filter = '') {
             const listContainer = document.getElementById('product-list');
-            const uniqueProducts = [...new Set(products.map(p => p.product_name))];
-            const filtered = uniqueProducts.filter(p => 
-                p.toLowerCase().includes(filter.toLowerCase())
-            );
+            const uniqueProducts = [];
+            const seen = new Set();
+            
+            products.forEach(p => {
+                const key = p.product_hash;
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    uniqueProducts.push({
+                        category: p.product_category,
+                        display: p.product_display,
+                        hash: p.product_hash
+                    });
+                }
+            });
+            
+            let filtered = uniqueProducts;
+            if (filter) {
+                filtered = uniqueProducts.filter(p => 
+                    p.display.toLowerCase().includes(filter.toLowerCase()) ||
+                    p.category.toLowerCase().includes(filter.toLowerCase())
+                );
+            }
+            
+            filtered.sort((a, b) => a.display.localeCompare(b.display, 'zh'));
             
             listContainer.innerHTML = '';
-            filtered.forEach(product => {
+            filtered.forEach(p => {
                 const div = document.createElement('div');
-                div.className = 'product-item' + (selectedProducts.has(product) ? ' selected' : '');
-                div.textContent = product;
-                div.addEventListener('click', () => toggleProductSelection(product, div));
+                div.className = 'product-item' + (selectedProducts.has(p.hash) ? ' selected' : '');
+                div.innerHTML = `<strong>${p.display}</strong> (${p.category})`;
+                div.dataset.hash = p.hash;
+                div.addEventListener('click', () => toggleProductSelection(p.hash, div));
                 listContainer.appendChild(div);
             });
         }
         
-        function toggleProductSelection(product, element) {
-            if (selectedProducts.has(product)) {
-                selectedProducts.delete(product);
+        function toggleProductSelection(productHash, element) {
+            if (selectedProducts.has(productHash)) {
+                selectedProducts.delete(productHash);
                 element.classList.remove('selected');
             } else {
-                selectedProducts.add(product);
+                selectedProducts.add(productHash);
                 element.classList.add('selected');
             }
             document.getElementById('selected-count').textContent = selectedProducts.size;
@@ -584,8 +650,24 @@
             });
             
             document.getElementById('product-select').addEventListener('change', function() {
-                const product = this.value;
-                updateMarketSelect(product);
+                const productHash = this.value;
+                if (productHash) {
+                    const product = products.find(p => p.product_hash === productHash);
+                    if (product) {
+                        currentProduct = productHash;
+                        updateMarketSelect(productHash);
+                        document.getElementById('selected-info').classList.remove('hidden');
+                        document.getElementById('selected-display').textContent = product.product_display;
+                    }
+                } else {
+                    currentProduct = null;
+                    document.getElementById('market-select').innerHTML = '<option value="">-- 请先选择产品类别 --</option>';
+                    document.getElementById('selected-info').classList.add('hidden');
+                }
+            });
+            
+            document.getElementById('market-select').addEventListener('change', function() {
+                currentMarket = this.value;
             });
             
             document.getElementById('predict-btn').addEventListener('click', startPrediction);
@@ -622,32 +704,41 @@
             document.getElementById(tab + '-tab').classList.add('active');
         }
         
-        function updateMarketSelect(product) {
+        function updateMarketSelect(productHash) {
             const marketSelect = document.getElementById('market-select');
             marketSelect.innerHTML = '<option value="">-- 请选择市场 --</option>';
             
-            if (!product) return;
+            if (!productHash) return;
             
             const markets = products
-                .filter(p => p.product_name === product)
-                .map(p => p.market_name);
+                .filter(p => p.product_hash === productHash)
+                .map(p => ({ hash: p.market_hash, display: p.market_display, province: p.market_province }));
             
-            markets.forEach(market => {
+            markets.sort((a, b) => a.display.localeCompare(b.display, 'zh'));
+            
+            markets.forEach(m => {
                 const option = document.createElement('option');
-                option.value = market;
-                option.textContent = market;
+                option.value = m.hash;
+                option.textContent = m.display;
                 marketSelect.appendChild(option);
             });
+            
+            if (markets.length > 0) {
+                currentMarket = markets[0].hash;
+            }
         }
         
         function startPrediction() {
-            const productName = document.getElementById('product-select').value;
-            const marketName = document.getElementById('market-select').value;
+            const productHash = document.getElementById('product-select').value;
+            const marketHash = document.getElementById('market-select').value;
             
-            if (!productName || !marketName) {
-                alert('请先选择农产品和市场');
+            if (!productHash || !marketHash) {
+                alert('请先选择产品类别和市场');
                 return;
             }
+            
+            const product = products.find(p => p.product_hash === productHash && p.market_hash === marketHash);
+            console.log(`开始预测: ${product ? product.product_display : productHash} @ ${product ? product.market_display : marketHash}`);
             
             document.getElementById('loading').classList.remove('hidden');
             document.getElementById('results').classList.add('hidden');
@@ -655,9 +746,14 @@
             fetch('/api/predict', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ product_name: productName, market_name: marketName })
+                body: JSON.stringify({ product_hash: productHash, market_hash: marketHash })
             })
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => { throw new Error(err.error || '预测失败'); });
+                }
+                return response.json();
+            })
             .then(data => {
                 document.getElementById('loading').classList.add('hidden');
                 
@@ -666,12 +762,13 @@
                     return;
                 }
                 
+                console.log('预测结果:', data);
                 displayResults(data);
             })
             .catch(error => {
                 document.getElementById('loading').classList.add('hidden');
                 console.error('Prediction error:', error);
-                alert('预测过程中发生错误');
+                alert('预测过程中发生错误: ' + error.message);
             });
         }
         
@@ -683,7 +780,9 @@
             document.getElementById('avg-prediction').textContent = (data.predictions.reduce((a, b) => a + b, 0) / data.predictions.length).toFixed(2);
             document.getElementById('price-status').textContent = data.all_prices_constant ? '恒定' : '波动';
             
-            Object.values(charts).forEach(chart => chart.destroy());
+            Object.values(charts).forEach(chart => {
+                if (chart) chart.destroy();
+            });
             charts = {};
             
             charts.history = new Chart(document.getElementById('history-chart'), {
@@ -696,7 +795,9 @@
                         borderColor: '#667eea',
                         backgroundColor: 'rgba(102, 126, 234, 0.1)',
                         fill: true,
-                        tension: 0.4
+                        tension: 0.4,
+                        pointRadius: 3,
+                        pointHoverRadius: 6
                     }]
                 },
                 options: {
@@ -704,27 +805,28 @@
                     maintainAspectRatio: false,
                     plugins: { legend: { display: true } },
                     scales: {
-                        x: { ticks: { maxTicksLimit: 10, maxRotation: 45 } },
+                        x: { 
+                            ticks: { maxTicksLimit: 10, maxRotation: 45 },
+                            title: { display: true, text: '日期' }
+                        },
                         y: { title: { display: true, text: '价格' } }
                     }
                 }
             });
             
-            const combinedLabels = [...data.history_dates.slice(-10), ...data.prediction_days.map(d => '预测第' + d + '天')];
-            const historyPart = data.history_prices.slice(-10);
-            const predictionPart = data.predictions;
-            
             charts.prediction = new Chart(document.getElementById('prediction-chart'), {
                 type: 'line',
                 data: {
-                    labels: data.prediction_days,
+                    labels: data.prediction_days.map(d => '第' + d + '日'),
                     datasets: [{
                         label: '预测价格',
                         data: data.predictions,
                         borderColor: '#11998e',
                         backgroundColor: 'rgba(17, 153, 142, 0.1)',
                         fill: true,
-                        tension: 0.4
+                        tension: 0.4,
+                        pointRadius: 3,
+                        pointHoverRadius: 6
                     }]
                 },
                 options: {
@@ -732,24 +834,30 @@
                     maintainAspectRatio: false,
                     plugins: { legend: { display: true } },
                     scales: {
-                        x: { title: { display: true, text: '日期（日）' } },
+                        x: { title: { display: true, text: '预测日期' } },
                         y: { title: { display: true, text: '预测价格' } }
                     }
                 }
             });
             
             if (!data.all_prices_constant && data.train_errors.length > 0) {
+                const errorLabels = data.train_errors.map((_, i) => i + 1);
+                const sampleStep = Math.ceil(data.train_errors.length / 100);
+                const sampledErrors = data.train_errors.filter((_, i) => i % sampleStep === 0);
+                const sampledLabels = errorLabels.filter((_, i) => i % sampleStep === 0);
+                
                 charts.error = new Chart(document.getElementById('error-chart'), {
                     type: 'line',
                     data: {
-                        labels: data.train_errors.map((_, i) => i + 1),
+                        labels: sampledLabels,
                         datasets: [{
                             label: '训练误差',
-                            data: data.train_errors,
+                            data: sampledErrors,
                             borderColor: '#f5576c',
                             backgroundColor: 'rgba(245, 87, 108, 0.1)',
                             fill: true,
-                            tension: 0.4
+                            tension: 0.4,
+                            pointRadius: 2
                         }]
                     },
                     options: {
@@ -809,11 +917,18 @@
             document.getElementById('export-csv-btn').classList.add('hidden');
             document.getElementById('export-excel-btn').classList.add('hidden');
             
-            const uniqueProducts = predictAll ? [...new Set(products.map(p => p.product_name))] : productsToPredict;
-            document.getElementById('batch-total').textContent = uniqueProducts.length;
+            let totalProducts;
+            if (predictAll) {
+                const uniqueHashes = new Set(products.map(p => p.product_hash));
+                totalProducts = uniqueHashes.size;
+            } else {
+                totalProducts = productsToPredict.length;
+            }
+            
+            document.getElementById('batch-total').textContent = totalProducts;
             document.getElementById('batch-progress').textContent = '0';
             
-            batchResults = [];
+            console.log(`批量预测: predictAll=${predictAll}, count=${totalProducts}`);
             
             fetch('/api/batch_predict', {
                 method: 'POST',
@@ -823,16 +938,22 @@
                     predict_all: predictAll 
                 })
             })
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => { throw new Error(err.error || '批量预测失败'); });
+                }
+                return response.json();
+            })
             .then(data => {
                 document.getElementById('batch-loading').classList.add('hidden');
                 batchResults = data.results;
+                console.log(`批量预测完成: ${data.total} 个结果`);
                 displayBatchResults(data);
             })
             .catch(error => {
                 document.getElementById('batch-loading').classList.add('hidden');
                 console.error('Batch prediction error:', error);
-                alert('批量预测过程中发生错误');
+                alert('批量预测过程中发生错误: ' + error.message);
             });
         }
         
@@ -872,8 +993,8 @@
                 
                 row.innerHTML = `
                     <td>${index + 1}</td>
-                    <td>${result.product_name}</td>
-                    <td>${result.market_name}</td>
+                    <td><strong>${result.product_display}</strong></td>
+                    <td>${result.market_display}</td>
                     <td>${result.data_count}</td>
                     <td><span class="error-badge ${errorClass}">${errorDisplay}</span></td>
                     <td>${result.avg_prediction ? result.avg_prediction.toFixed(2) : (result.constant_price || 'N/A')}</td>
@@ -886,6 +1007,8 @@
         function exportResults(format) {
             const predictAll = document.getElementById('predict-all').checked;
             const productsToPredict = predictAll ? [] : Array.from(selectedProducts);
+            
+            console.log(`导出结果: format=${format}, predictAll=${predictAll}`);
             
             fetch('/api/export_batch', {
                 method: 'POST',
@@ -914,10 +1037,11 @@
                 a.click();
                 document.body.removeChild(a);
                 window.URL.revokeObjectURL(url);
+                console.log('下载已开始:', filename);
             })
             .catch(error => {
                 console.error('Export error:', error);
-                alert('导出过程中发生错误');
+                alert('导出过程中发生错误: ' + error.message);
             });
         }
     </script>
